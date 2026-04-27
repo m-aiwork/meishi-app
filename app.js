@@ -27,6 +27,31 @@ function escapeHtml(s) {
 function escapeAttr(s) {
   return String(s).replace(/&/g, '&amp;').replace(/"/g, '&quot;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
 }
+// http(s) のみ許可。javascript:/data: などは弾く
+function isSafeHttpUrl(s) {
+  const v = String(s || '').trim();
+  if (!v) return false;
+  try {
+    const u = new URL(v);
+    return u.protocol === 'http:' || u.protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+function safeHref(s) {
+  return isSafeHttpUrl(s) ? String(s).trim() : '';
+}
+// 名刺データの外部送信先 allowlist（GAS Web App 用）
+function isAllowedSyncUrl(s) {
+  const v = String(s || '').trim();
+  if (!isSafeHttpUrl(v)) return false;
+  try {
+    const u = new URL(v);
+    return u.protocol === 'https:' && u.hostname === 'script.google.com';
+  } catch {
+    return false;
+  }
+}
 function getInitials(name) {
   const n = String(name || '').trim().replace(/\s+/g, '');
   return n.length >= 2 ? n.slice(0, 2) : n || '?';
@@ -137,7 +162,13 @@ function setupAuth() {
   auth.onAuthStateChanged(async (user) => {
     state.user = user;
     if (user) {
-      await checkUserTeam(user);
+      try {
+        await checkUserTeam(user);
+      } catch (err) {
+        console.error('checkUserTeam failed:', err);
+        showTeamScreen(user);
+        showTeamStatus('チーム情報の取得に失敗しました: ' + err.message, true);
+      }
     } else {
       stopCardListener();
       showScreen('login-screen');
@@ -182,7 +213,15 @@ function showTeamScreen(user) {
 async function loadUserTeams(user) {
   const section = document.getElementById('team-list-section');
   const listEl = document.getElementById('team-list');
-  const snap = await db.collection('teams').where('memberUids', 'array-contains', user.uid).get();
+  let snap;
+  try {
+    snap = await db.collection('teams').where('memberUids', 'array-contains', user.uid).get();
+  } catch (err) {
+    console.error('loadUserTeams failed:', err);
+    section.classList.add('hidden');
+    showTeamStatus('所属チームの取得に失敗しました: ' + err.message, true);
+    return;
+  }
   if (snap.empty) {
     section.classList.add('hidden');
     return;
@@ -231,6 +270,13 @@ function setupTeam() {
         createdAt: firebase.firestore.FieldValue.serverTimestamp(),
         memberUids: [state.user.uid],
       });
+      // 非メンバーがコードからチームを引けるよう、招待コード文書を別コレクションに作る
+      await db.collection('team_invites').doc(code).set({
+        teamId: ref.id,
+        teamName: name,
+        createdBy: state.user.uid,
+        createdAt: firebase.firestore.FieldValue.serverTimestamp(),
+      });
       await db.collection('teams').doc(ref.id).collection('members').doc(state.user.uid).set({
         name: state.user.displayName || '',
         email: state.user.email || '',
@@ -255,10 +301,12 @@ function setupTeam() {
     const code = (codeInput.value || '').trim().toUpperCase();
     if (!code || code.length !== 6) { showTeamStatus('6文字のチームコードを入力してください。', true); return; }
     try {
-      const snap = await db.collection('teams').where('code', '==', code).limit(1).get();
-      if (snap.empty) { showTeamStatus('チームが見つかりません。コードを確認してください。', true); return; }
-      const teamDoc = snap.docs[0];
-      const teamId = teamDoc.id;
+      // 招待コード文書から teamId を解決（teams 本体は非メンバーから read 不可）
+      const inviteDoc = await db.collection('team_invites').doc(code).get();
+      if (!inviteDoc.exists) { showTeamStatus('チームが見つかりません。コードを確認してください。', true); return; }
+      const teamId = inviteDoc.data().teamId;
+      const teamName = inviteDoc.data().teamName || '';
+      // memberUids への自分追加（このupdateだけは非メンバーでも許可されている）
       await db.collection('teams').doc(teamId).update({
         memberUids: firebase.firestore.FieldValue.arrayUnion(state.user.uid),
       });
@@ -273,7 +321,7 @@ function setupTeam() {
         email: state.user.email || '',
       }, { merge: true });
       state.teamId = teamId;
-      state.teamName = teamDoc.data().name;
+      state.teamName = teamName;
       showTeamStatus(`チーム「${state.teamName}」に参加しました。`);
       enterApp();
     } catch (err) {
@@ -522,7 +570,9 @@ function renderDetail() {
     <div class="detail-section-title">基本情報</div>
     <div class="detail-row"><label>氏名</label><div class="value">${escapeHtml(c.name || '')}</div></div>
     <div class="detail-row"><label>会社名</label><div class="value">${escapeHtml(c.company || '')}</div></div>
-    ${c.companyUrl ? `<div class="detail-row"><label>サイト</label><div class="value"><a href="${escapeAttr(c.companyUrl)}" target="_blank" rel="noopener">${escapeHtml(c.companyUrl)}</a></div></div>` : ''}
+    ${c.companyUrl ? (safeHref(c.companyUrl)
+      ? `<div class="detail-row"><label>サイト</label><div class="value"><a href="${escapeAttr(safeHref(c.companyUrl))}" target="_blank" rel="noopener noreferrer">${escapeHtml(c.companyUrl)}</a></div></div>`
+      : `<div class="detail-row"><label>サイト</label><div class="value">${escapeHtml(c.companyUrl)}</div></div>`) : ''}
     <div class="detail-row"><label>部署</label><div class="value">${escapeHtml(c.department || '')}</div></div>
     <div class="detail-row"><label>役職</label><div class="value">${escapeHtml(c.title || '')}</div></div>
     <div class="detail-row"><label>メール</label><div class="value">${escapeHtml(c.email || '')}</div></div>
@@ -576,7 +626,7 @@ function renderMealEventRow(ev, idx) {
     <label class="detail-multi-label">時間</label>
     <input type="time" class="meal-time" value="${escapeAttr(ev.time || '')}">
     <label class="detail-multi-label">場所</label>
-    <input type="text" class="meal-place" value="${escapeAttr(ev.place || '')}" placeholder="銀座">
+    <input type="text" class="meal-place" value="${escapeAttr(ev.place || '')}" placeholder="店名・場所">
     <label class="detail-multi-label">同席者</label>
     <input type="text" class="meal-attendees" value="${escapeAttr(ev.attendees || '')}">
     <label class="detail-multi-label">メモ</label>
@@ -655,10 +705,17 @@ function collectDetailData() {
 async function renderTeamInfo() {
   const body = document.getElementById('teaminfo-body');
   if (!body || !state.teamId) return;
-  const teamDoc = await db.collection('teams').doc(state.teamId).get();
-  const teamData = teamDoc.data();
-  const membersSnap = await db.collection('teams').doc(state.teamId).collection('members').get();
-  const members = membersSnap.docs.map(d => d.data());
+  let teamData, members;
+  try {
+    const teamDoc = await db.collection('teams').doc(state.teamId).get();
+    teamData = teamDoc.data() || {};
+    const membersSnap = await db.collection('teams').doc(state.teamId).collection('members').get();
+    members = membersSnap.docs.map(d => d.data());
+  } catch (err) {
+    console.error('renderTeamInfo failed:', err);
+    body.innerHTML = `<div class="form-status error">チーム情報の取得に失敗しました: ${escapeHtml(err.message)}</div>`;
+    return;
+  }
 
   body.innerHTML = `
     <div class="teaminfo-block">
@@ -689,11 +746,17 @@ function loadSheetUrl() {
     const url = doc.data()?.sheetUrl || '';
     const input = document.getElementById('sheet-url-input');
     if (input) input.value = url;
+  }).catch(err => {
+    console.error('loadSheetUrl failed:', err);
+    showFormStatus('sheet-url-status', 'スプレッドシートURLの取得に失敗しました: ' + err.message, true);
   });
 }
 
 async function saveSheetUrl(url) {
   if (!state.teamId) return;
+  if (url && !isAllowedSyncUrl(url)) {
+    throw new Error('スプレッドシート連携URLは https://script.google.com/ で始まるURLのみ登録できます。');
+  }
   await db.collection('teams').doc(state.teamId).update({ sheetUrl: url || '' });
 }
 
@@ -702,6 +765,11 @@ async function syncToSheet(card) {
   const teamDoc = await db.collection('teams').doc(state.teamId).get();
   const url = teamDoc.data()?.sheetUrl;
   if (!url) return { ok: true };
+  // 連携先URLが allowlist 外なら送信しない（任意外部送信を防ぐ）
+  if (!isAllowedSyncUrl(url)) {
+    console.warn('sheetUrl が許可された送信先ではないため送信をスキップしました:', url);
+    return { ok: false, error: 'invalid_sync_url' };
+  }
   try {
     const res = await fetch(url, {
       method: 'POST',
@@ -780,7 +848,12 @@ function parseEightCSV(text) {
 
 function exportCSV(cards) {
   const cols = ['氏名', '会社名', '部署名', '役職', 'メール', '住所', '電話', '携帯', '名刺交換日', 'ジャンル', 'どこで会ったか', '備考', '登録者'];
-  const esc = v => { const s = String(v ?? ''); return (s.includes(',') || s.includes('"') || s.includes('\n')) ? `"${s.replace(/"/g, '""')}"` : s; };
+  // CSV インジェクション対策: =, +, -, @, タブ, CR で始まる値は式評価されないようシングルクォートを前置
+  const sanitizeCsv = s => /^[=+\-@\t\r]/.test(s) ? "'" + s : s;
+  const esc = v => {
+    const s = sanitizeCsv(String(v ?? ''));
+    return (s.includes(',') || s.includes('"') || s.includes('\n')) ? `"${s.replace(/"/g, '""')}"` : s;
+  };
   const lines = [cols.join(',')];
   cards.forEach(c => {
     lines.push([c.name, c.company, c.department, c.title, c.email, c.address, c.telCompany, c.mobile, c.exchangeDate, c.genre, c.where, c.notes, c.createdByName || ''].map(esc).join(','));
@@ -847,6 +920,11 @@ function setupEventHandlers() {
   document.getElementById('add-form')?.addEventListener('submit', async e => {
     e.preventDefault();
     const get = id => document.getElementById(id)?.value?.trim() || '';
+    const companyUrl = get('add-companyUrl');
+    if (companyUrl && !isSafeHttpUrl(companyUrl)) {
+      showFormStatus('add-status', 'コーポレートサイトは http:// または https:// で始まるURLを入力してください。', true);
+      return;
+    }
     const cardData = {
       name: get('add-name'),
       company: get('add-company'),
@@ -859,7 +937,7 @@ function setupEventHandlers() {
       genre: get('add-genre'),
       where: get('add-where'),
       exchangeDate: get('add-exchangeDate'),
-      companyUrl: get('add-companyUrl'),
+      companyUrl,
       notes: get('add-notes'),
       meal: '',
       meeting: '',
@@ -881,6 +959,10 @@ function setupEventHandlers() {
   // 詳細: 保存・キャンセル・削除
   document.getElementById('detail-save-btn')?.addEventListener('click', async () => {
     const data = collectDetailData();
+    if (data.companyUrl && !isSafeHttpUrl(data.companyUrl)) {
+      alert('コーポレートサイトは http:// または https:// で始まるURLを入力してください。');
+      return;
+    }
     try {
       await updateCard(state.currentDetailId, data);
       showView(state.previousView || 'list');
