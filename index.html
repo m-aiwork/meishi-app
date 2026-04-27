@@ -3,284 +3,321 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>名刺整理</title>
+  <title>名刺管理 - チーム共有</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <header class="header">
-    <a href="#" class="header-title" id="header-title">名刺整理</a>
-    <button type="button" class="header-back hidden" id="header-back" aria-label="戻る">← 戻る</button>
-  </header>
 
-  <main>
-    <!-- トップ：メニュー -->
-    <section id="top-view" class="view active">
-      <div class="top-inner">
-        <h2 class="top-heading">メニュー</h2>
-        <nav class="top-menu">
-          <a href="#" class="top-menu-item" data-view="add">
-            <span class="top-menu-icon">＋</span>
-            <span class="top-menu-label">新規追加</span>
-            <span class="top-menu-desc">名刺を追加してスプレッドシートへ反映</span>
-          </a>
-          <a href="#" class="top-menu-item" data-view="list">
-            <span class="top-menu-icon">一</span>
-            <span class="top-menu-label">名刺一覧</span>
-            <span class="top-menu-desc">登録済み名刺を一覧表示</span>
-          </a>
-          <a href="#" class="top-menu-item" data-view="search">
-            <span class="top-menu-icon">🔍</span>
-            <span class="top-menu-label">検索窓口</span>
-            <span class="top-menu-desc">名前・会社・ジャンルで検索</span>
-          </a>
-          <a href="#" class="top-menu-item" data-view="data">
-            <span class="top-menu-icon">⚙</span>
-            <span class="top-menu-label">データ・設定</span>
-            <span class="top-menu-desc">CSV／スプレッドシート連携</span>
-          </a>
-          <a href="#" class="top-menu-item" data-view="timeline">
-            <span class="top-menu-icon">📅</span>
-            <span class="top-menu-label">時系列</span>
-            <span class="top-menu-desc">会った日・会食・打合を日付で表示</span>
-          </a>
-        </nav>
-      </div>
-    </section>
+  <!-- ログイン画面 -->
+  <div id="login-screen" class="screen active">
+    <div class="login-container">
+      <div class="login-logo">名刺管理</div>
+      <p class="login-subtitle">チームで共有する名刺管理アプリ</p>
 
-    <!-- 新規追加：スマホ向け入力フォーム -->
-    <section id="add-view" class="view">
-      <div class="form-section">
-        <h2 class="page-title">新規追加</h2>
-        <form id="add-form" class="add-form">
-          <div class="fieldset">
-            <h3 class="fieldset-title">基本情報</h3>
-            <div class="field">
-              <label for="add-name">氏名 <span class="required">*</span></label>
-              <input type="text" id="add-name" name="name" required placeholder="山田 太郎" autocomplete="name">
-            </div>
-            <div class="field">
-              <label for="add-company">会社名 <span class="required">*</span></label>
-              <input type="text" id="add-company" name="company" required placeholder="株式会社サンプル">
-            </div>
-            <div class="field">
-              <label for="add-department">部署</label>
-              <input type="text" id="add-department" name="department" placeholder="営業部">
-            </div>
-            <div class="field">
-              <label for="add-title">役職</label>
-              <input type="text" id="add-title" name="title" placeholder="部長">
-            </div>
-          </div>
-          <div class="fieldset">
-            <h3 class="fieldset-title">連絡先</h3>
-            <div class="field">
-              <label for="add-email">メール</label>
-              <input type="email" id="add-email" name="email" placeholder="example@company.co.jp" autocomplete="email">
-            </div>
-            <div class="field">
-              <label for="add-address">住所</label>
-              <input type="text" id="add-address" name="address" placeholder="東京都渋谷区...">
-            </div>
-            <div class="field">
-              <label for="add-tel">電話番号</label>
-              <input type="tel" id="add-tel" name="telCompany" placeholder="03-1234-5678" autocomplete="tel">
-            </div>
-            <div class="field">
-              <label for="add-mobile">携帯</label>
-              <input type="tel" id="add-mobile" name="mobile" placeholder="090-1234-5678">
-            </div>
-          </div>
-          <div class="fieldset">
-            <h3 class="fieldset-title">追記項目</h3>
-            <div class="field">
-              <label for="add-genre">会社のジャンル</label>
-              <input type="text" id="add-genre" name="genre" placeholder="IT、製造、小売など">
-            </div>
-            <div class="field">
-              <label for="add-where">どこで会ったか</label>
-              <input type="text" id="add-where" name="where" placeholder="展示会、交流会など">
-            </div>
-            <div class="field">
-              <label for="add-meal">会食の有無</label>
-              <select id="add-meal" name="meal">
-                <option value="">未設定</option>
-                <option value="あり">あり</option>
-                <option value="なし">なし</option>
-              </select>
-            </div>
-            <div class="field">
-              <label for="add-meeting">打ち合わせの有無</label>
-              <select id="add-meeting" name="meeting">
-                <option value="">未設定</option>
-                <option value="あり">あり</option>
-                <option value="なし">なし</option>
-              </select>
-            </div>
-            <div class="field">
-              <label>会食（場所）　1件ずつ入力</label>
-              <div id="add-mealDates-container" class="add-multi-rows"></div>
-              <button type="button" id="add-meal-date-add" class="btn btn-secondary btn-add-row">会食を1件追加</button>
-            </div>
-            <div class="field">
-              <label>打ち合わせ（オンライン/オフライン）　1件ずつ入力</label>
-              <div id="add-meetingDates-container" class="add-multi-rows"></div>
-              <button type="button" id="add-meeting-date-add" class="btn btn-secondary btn-add-row">打ち合わせを1件追加</button>
-            </div>
-            <div class="field">
-              <label for="add-exchangeDate">名刺交換日</label>
-              <input type="text" id="add-exchangeDate" name="exchangeDate" placeholder="2024/01/15">
-            </div>
-            <div class="field">
-              <label for="add-notes">備考</label>
-              <textarea id="add-notes" name="notes" rows="3" placeholder="メモや追記事項"></textarea>
-            </div>
-          </div>
-          <div class="form-actions">
-            <button type="submit" class="btn btn-primary btn-block">追加してスプレッドシートへ反映</button>
-          </div>
-        </form>
-        <div id="add-status" class="form-status"></div>
-      </div>
-    </section>
-
-    <!-- 名刺一覧 -->
-    <section id="list-view" class="view">
-      <h2 class="page-title">名刺一覧</h2>
-      <div id="card-count" class="card-count"></div>
-      <div id="card-grid" class="card-grid"></div>
-      <div id="empty-state-list" class="empty-state hidden">
-        <p>名刺データがありません。</p>
-        <p>「新規追加」または「データ・設定」からCSVを読み込んでください。</p>
-      </div>
-      <div class="list-footer">
-        <a href="#" class="top-link" data-view="data">CSVの読み込み・エクスポート</a>
-      </div>
-    </section>
-
-    <!-- 時系列（タイムライン） -->
-    <section id="timeline-view" class="view">
-      <h2 class="page-title">時系列</h2>
-      <div class="timeline-toolbar">
-        <span id="timeline-month-label" class="timeline-month-label">すべて</span>
-        <div class="timeline-month-nav">
-          <button type="button" id="timeline-prev" class="btn btn-secondary btn-icon" aria-label="前">‹</button>
-          <button type="button" id="timeline-next" class="btn btn-secondary btn-icon" aria-label="次">›</button>
+      <!-- ログインフォーム -->
+      <div id="login-form-section" class="login-form-section">
+        <div class="login-field">
+          <input type="email" id="login-email" placeholder="メールアドレス" autocomplete="email">
         </div>
-        <button type="button" id="timeline-all-btn" class="btn btn-secondary" style="margin-left:auto">すべて表示</button>
-      </div>
-      <div class="timeline-filters">
-        <label><input type="checkbox" id="timeline-filter-meal"> 会食</label>
-        <label><input type="checkbox" id="timeline-filter-meeting"> 打ち合わせ</label>
-      </div>
-      <div id="timeline-list" class="timeline-list"></div>
-      <div id="empty-state-timeline" class="empty-state hidden">
-        <p>この期間に日付の登録がある名刺がありません。</p>
-      </div>
-    </section>
-
-    <!-- 検索窓口 -->
-    <section id="search-view" class="view">
-      <h2 class="page-title">検索窓口</h2>
-      <div class="toolbar">
-        <input type="search" id="search-input" class="search-input" placeholder="名前・会社・ジャンルで検索" autocomplete="off">
-        <div class="filters">
-          <label><input type="checkbox" id="filter-meal"> 会食あり</label>
-          <label><input type="checkbox" id="filter-meeting"> 打ち合わせあり</label>
+        <div class="login-field">
+          <input type="password" id="login-password" placeholder="パスワード" autocomplete="current-password">
         </div>
-        <div class="date-filter">
-          <span class="date-filter-label">時期で絞る</span>
-          <div class="date-filter-inputs">
-            <input type="date" id="filter-date-start" aria-label="開始日">
-            <span>〜</span>
-            <input type="date" id="filter-date-end" aria-label="終了日">
-          </div>
-          <div class="date-filter-checks">
-            <label><input type="checkbox" id="filter-by-exchange"> 会った日（名刺交換日）がこの期間内</label>
-            <label><input type="checkbox" id="filter-by-mealDate"> 会食日がこの期間内</label>
-            <label><input type="checkbox" id="filter-by-meetingDate"> 打ち合わせ日がこの期間内</label>
-          </div>
+        <button type="button" id="login-btn" class="btn btn-login">ログイン</button>
+        <p id="login-error" class="login-error"></p>
+        <div class="login-switch">
+          <span>アカウントをお持ちでない方は</span>
+          <button type="button" id="show-register-btn" class="btn btn-text-white">新規登録</button>
         </div>
       </div>
-      <div id="search-count" class="card-count"></div>
-      <div id="search-grid" class="card-grid"></div>
-      <div id="empty-state-search" class="empty-state hidden">
-        <p>条件に一致する名刺がありません。</p>
-      </div>
-    </section>
 
-    <!-- データ・設定（CSV／スプレッドシート連携） -->
-    <section id="data-view" class="view">
-      <h2 class="page-title">データ・設定</h2>
-      <div class="data-section">
-        <h3 class="data-section-title">Googleスプレッドシート連携</h3>
-        <p class="hint">新規追加したデータをスプレッドシートに反映するURLを設定します。Google Apps ScriptでWebアプリをデプロイしたURLを入力してください。</p>
-        <div class="input-row">
-          <input type="url" id="sheet-url-input" class="sheet-url-input" placeholder="https://script.google.com/...">
-          <button type="button" id="sheet-url-save" class="btn btn-primary">保存</button>
+      <!-- 新規登録フォーム -->
+      <div id="register-form-section" class="login-form-section hidden">
+        <div class="login-field">
+          <input type="text" id="register-name" placeholder="名前（表示名）" autocomplete="name">
         </div>
-        <p id="sheet-url-status" class="form-status"></p>
-      </div>
-      <div class="data-section">
-        <h3 class="data-section-title">名刺エイトCSVのインポート</h3>
-        <p class="hint">名刺エイトでダウンロードしたCSV（UTF-8）を選択してください。</p>
-        <div class="input-row">
-          <input type="file" id="eight-csv-input" accept=".csv" class="file-input">
-          <button type="button" id="eight-import-btn" class="btn btn-primary">読み込み</button>
+        <div class="login-field">
+          <input type="email" id="register-email" placeholder="メールアドレス" autocomplete="email">
         </div>
-      </div>
-      <div class="data-section">
-        <h3 class="data-section-title">追記データCSVのマージ</h3>
-        <p class="hint">氏名・会社名・追記項目の列があるCSVで既存データにマージします。</p>
-        <div class="input-row">
-          <input type="file" id="enrichment-csv-input" accept=".csv" class="file-input">
-          <button type="button" id="enrichment-import-btn" class="btn btn-secondary">マージ</button>
+        <div class="login-field">
+          <input type="password" id="register-password" placeholder="パスワード（6文字以上）" autocomplete="new-password">
         </div>
-      </div>
-      <div class="data-section">
-        <h3 class="data-section-title">エクスポート</h3>
-        <p class="hint">CSVをダウンロードしてスプレッドシートに貼り付けできます。</p>
-        <div class="input-row input-row-wrap">
-          <button type="button" id="export-all-btn" class="btn btn-primary">全データ</button>
-          <button type="button" id="export-enrichment-btn" class="btn btn-secondary">追記項目のみ</button>
+        <button type="button" id="register-btn" class="btn btn-login">新規登録</button>
+        <p id="register-error" class="login-error"></p>
+        <div class="login-switch">
+          <span>既にアカウントをお持ちの方は</span>
+          <button type="button" id="show-login-btn" class="btn btn-text-white">ログイン</button>
         </div>
-      </div>
-      <div class="data-section">
-        <h3 class="data-section-title">デモデータの復元</h3>
-        <p class="hint">保存データを破棄し、時系列付きのダミー名刺データに戻します。</p>
-        <div class="input-row">
-          <button type="button" id="reload-demo-btn" class="btn btn-secondary">デモデータを再読み込み</button>
-        </div>
-      </div>
-      <div id="import-status" class="import-status"></div>
-    </section>
-
-    <!-- 名刺詳細（下層ページ） -->
-    <section id="detail-view" class="view">
-      <h2 class="page-title" id="detail-view-title">名刺詳細</h2>
-      <div id="detail-view-body"></div>
-      <div class="detail-view-actions modal-actions">
-        <button type="button" id="detail-view-save-btn" class="btn btn-primary">保存</button>
-        <button type="button" id="detail-view-cancel-btn" class="btn btn-secondary">キャンセル</button>
-      </div>
-    </section>
-  </main>
-
-  <!-- 詳細・編集モーダル（未使用・詳細は detail-view で表示） -->
-  <div id="detail-modal" class="modal hidden">
-    <div class="modal-backdrop"></div>
-    <div class="modal-content">
-      <button type="button" class="modal-close" aria-label="閉じる">&times;</button>
-      <div id="detail-body"></div>
-      <div class="modal-actions">
-        <button type="button" id="detail-save-btn" class="btn btn-primary">保存</button>
-        <button type="button" id="detail-cancel-btn" class="btn btn-secondary">キャンセル</button>
       </div>
     </div>
   </div>
 
+  <!-- チーム選択画面 -->
+  <div id="team-screen" class="screen">
+    <div class="team-container">
+      <div class="team-header">
+        <span id="team-user-name" class="team-user-name"></span>
+        <button type="button" id="team-logout-btn" class="btn btn-text">ログアウト</button>
+      </div>
+      <h2 class="team-title">チームを選択</h2>
+      <div class="team-section">
+        <h3>新しいチームを作成</h3>
+        <div class="input-row">
+          <input type="text" id="team-create-name" placeholder="チーム名（例: 営業部）" maxlength="30">
+          <button type="button" id="team-create-btn" class="btn btn-primary">作成</button>
+        </div>
+      </div>
+      <div class="team-divider"><span>または</span></div>
+      <div class="team-section">
+        <h3>既存チームに参加</h3>
+        <div class="input-row">
+          <input type="text" id="team-join-code" placeholder="チームコード（6文字）" maxlength="6" style="text-transform:uppercase">
+          <button type="button" id="team-join-btn" class="btn btn-primary">参加</button>
+        </div>
+      </div>
+      <div id="team-status" class="form-status"></div>
+      <!-- 所属チーム一覧 -->
+      <div id="team-list-section" class="team-section hidden">
+        <h3>所属チーム</h3>
+        <div id="team-list"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- メインアプリ画面 -->
+  <div id="app-screen" class="screen">
+    <header class="header">
+      <a href="#" class="header-title" id="header-title">名刺管理</a>
+      <button type="button" class="header-back hidden" id="header-back" aria-label="戻る">&larr; 戻る</button>
+      <div class="header-right">
+        <span id="header-team-name" class="header-team-name"></span>
+        <button type="button" id="header-menu-btn" class="header-menu-btn" aria-label="メニュー">
+          <span class="header-avatar" id="header-avatar"></span>
+        </button>
+        <div id="header-dropdown" class="header-dropdown hidden">
+          <div id="dropdown-user-info" class="dropdown-user-info"></div>
+          <button type="button" id="dropdown-switch-team" class="dropdown-item">チーム切替</button>
+          <button type="button" id="dropdown-team-info" class="dropdown-item">チーム情報</button>
+          <button type="button" id="dropdown-logout" class="dropdown-item">ログアウト</button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <!-- トップメニュー -->
+      <section id="top-view" class="view active">
+        <div class="top-inner">
+          <h2 class="top-heading">メニュー</h2>
+          <nav class="top-menu">
+            <a href="#" class="top-menu-item" data-view="add">
+              <span class="top-menu-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg></span>
+              <span class="top-menu-label">新規追加</span>
+              <span class="top-menu-desc">名刺を追加してチームで共有</span>
+            </a>
+            <a href="#" class="top-menu-item" data-view="list">
+              <span class="top-menu-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg></span>
+              <span class="top-menu-label">名刺一覧</span>
+              <span class="top-menu-desc">登録済み名刺を一覧表示</span>
+            </a>
+            <a href="#" class="top-menu-item" data-view="search">
+              <span class="top-menu-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><line x1="16.5" y1="16.5" x2="21" y2="21"/></svg></span>
+              <span class="top-menu-label">検索</span>
+              <span class="top-menu-desc">名前・会社・ジャンルで検索</span>
+            </a>
+            <a href="#" class="top-menu-item" data-view="timeline">
+              <span class="top-menu-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/><line x1="8" y1="14" x2="8" y2="14.01"/><line x1="12" y1="14" x2="12" y2="14.01"/><line x1="16" y1="14" x2="16" y2="14.01"/><line x1="8" y1="18" x2="8" y2="18.01"/><line x1="12" y1="18" x2="12" y2="18.01"/></svg></span>
+              <span class="top-menu-label">時系列</span>
+              <span class="top-menu-desc">会食・打合せを日付順に表示</span>
+            </a>
+            <a href="#" class="top-menu-item" data-view="settings">
+              <span class="top-menu-icon"><svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 00.33 1.82l.06.06a2 2 0 01-2.83 2.83l-.06-.06a1.65 1.65 0 00-1.82-.33 1.65 1.65 0 00-1 1.51V21a2 2 0 01-4 0v-.09a1.65 1.65 0 00-1.08-1.51 1.65 1.65 0 00-1.82.33l-.06.06a2 2 0 01-2.83-2.83l.06-.06a1.65 1.65 0 00.33-1.82 1.65 1.65 0 00-1.51-1H3a2 2 0 010-4h.09a1.65 1.65 0 001.51-1.08 1.65 1.65 0 00-.33-1.82l-.06-.06a2 2 0 012.83-2.83l.06.06a1.65 1.65 0 001.82.33H9a1.65 1.65 0 001-1.51V3a2 2 0 014 0v.09a1.65 1.65 0 001.08 1.51 1.65 1.65 0 001.82-.33l.06-.06a2 2 0 012.83 2.83l-.06.06a1.65 1.65 0 00-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 010 4h-.09a1.65 1.65 0 00-1.51 1.08z"/></svg></span>
+              <span class="top-menu-label">設定</span>
+              <span class="top-menu-desc">CSV連携・スプレッドシート設定</span>
+            </a>
+          </nav>
+        </div>
+      </section>
+
+      <!-- 新規追加 -->
+      <section id="add-view" class="view">
+        <div class="form-section">
+          <h2 class="page-title">新規追加</h2>
+          <form id="add-form" class="add-form">
+            <div class="fieldset">
+              <h3 class="fieldset-title">基本情報</h3>
+              <div class="field">
+                <label for="add-name">氏名 <span class="required">*</span></label>
+                <input type="text" id="add-name" required placeholder="山田 太郎" autocomplete="name">
+              </div>
+              <div class="field">
+                <label for="add-company">会社名 <span class="required">*</span></label>
+                <input type="text" id="add-company" required placeholder="株式会社サンプル">
+              </div>
+              <div class="field">
+                <label for="add-department">部署</label>
+                <input type="text" id="add-department" placeholder="営業部">
+              </div>
+              <div class="field">
+                <label for="add-title">役職</label>
+                <input type="text" id="add-title" placeholder="部長">
+              </div>
+            </div>
+            <div class="fieldset">
+              <h3 class="fieldset-title">連絡先</h3>
+              <div class="field">
+                <label for="add-email">メール</label>
+                <input type="email" id="add-email" placeholder="example@company.co.jp">
+              </div>
+              <div class="field">
+                <label for="add-address">住所</label>
+                <input type="text" id="add-address" placeholder="東京都渋谷区...">
+              </div>
+              <div class="field">
+                <label for="add-tel">電話番号</label>
+                <input type="tel" id="add-tel" placeholder="03-1234-5678">
+              </div>
+              <div class="field">
+                <label for="add-mobile">携帯</label>
+                <input type="tel" id="add-mobile" placeholder="090-1234-5678">
+              </div>
+            </div>
+            <div class="fieldset">
+              <h3 class="fieldset-title">追加情報</h3>
+              <div class="field">
+                <label for="add-genre">会社のジャンル</label>
+                <input type="text" id="add-genre" placeholder="IT、製造、小売など">
+              </div>
+              <div class="field">
+                <label for="add-where">どこで会ったか</label>
+                <input type="text" id="add-where" placeholder="展示会、交流会など">
+              </div>
+              <div class="field">
+                <label for="add-exchangeDate">名刺交換日</label>
+                <input type="date" id="add-exchangeDate">
+              </div>
+              <div class="field">
+                <label for="add-companyUrl">コーポレートサイト</label>
+                <input type="url" id="add-companyUrl" placeholder="https://example.com">
+              </div>
+              <div class="field">
+                <label for="add-notes">備考</label>
+                <textarea id="add-notes" rows="3" placeholder="メモや追記事項"></textarea>
+              </div>
+            </div>
+            <div class="form-actions">
+              <button type="submit" class="btn btn-primary btn-block">追加する</button>
+            </div>
+          </form>
+          <div id="add-status" class="form-status"></div>
+        </div>
+      </section>
+
+      <!-- 名刺一覧 -->
+      <section id="list-view" class="view">
+        <h2 class="page-title">名刺一覧</h2>
+        <div id="list-loading" class="loading">読み込み中...</div>
+        <div id="card-count" class="card-count"></div>
+        <div id="card-grid" class="card-grid"></div>
+        <div id="empty-state-list" class="empty-state hidden">
+          <p>名刺データがありません。</p>
+          <p>「新規追加」から名刺を登録してください。</p>
+        </div>
+      </section>
+
+      <!-- 検索 -->
+      <section id="search-view" class="view">
+        <h2 class="page-title">検索</h2>
+        <div class="toolbar">
+          <input type="search" id="search-input" class="search-input" placeholder="名前・会社・ジャンルで検索" autocomplete="off">
+          <div class="filters">
+            <label><input type="checkbox" id="filter-meal"> 会食あり</label>
+            <label><input type="checkbox" id="filter-meeting"> 打ち合わせあり</label>
+          </div>
+        </div>
+        <div id="search-count" class="card-count"></div>
+        <div id="search-grid" class="card-grid"></div>
+        <div id="empty-state-search" class="empty-state hidden">
+          <p>条件に一致する名刺がありません。</p>
+        </div>
+      </section>
+
+      <!-- 時系列 -->
+      <section id="timeline-view" class="view">
+        <h2 class="page-title">時系列</h2>
+        <div class="timeline-toolbar">
+          <span id="timeline-month-label" class="timeline-month-label">すべて</span>
+          <div class="timeline-month-nav">
+            <button type="button" id="timeline-prev" class="btn btn-secondary btn-icon">&lsaquo;</button>
+            <button type="button" id="timeline-next" class="btn btn-secondary btn-icon">&rsaquo;</button>
+          </div>
+          <button type="button" id="timeline-all-btn" class="btn btn-secondary" style="margin-left:auto;display:none">すべて</button>
+        </div>
+        <div class="timeline-filters">
+          <label><input type="checkbox" id="timeline-filter-meal"> 会食</label>
+          <label><input type="checkbox" id="timeline-filter-meeting"> 打ち合わせ</label>
+        </div>
+        <div id="timeline-list" class="timeline-list"></div>
+        <div id="empty-state-timeline" class="empty-state hidden">
+          <p>この期間にイベントがありません。</p>
+        </div>
+      </section>
+
+      <!-- 設定 -->
+      <section id="settings-view" class="view">
+        <h2 class="page-title">設定</h2>
+        <div class="data-section">
+          <h3 class="data-section-title">Googleスプレッドシート連携</h3>
+          <p class="hint">新規追加時にスプレッドシートにも転記するURLを設定します。</p>
+          <div class="input-row">
+            <input type="url" id="sheet-url-input" class="sheet-url-input" placeholder="https://script.google.com/...">
+            <button type="button" id="sheet-url-save" class="btn btn-primary">保存</button>
+          </div>
+          <p id="sheet-url-status" class="form-status"></p>
+        </div>
+        <div class="data-section">
+          <h3 class="data-section-title">名刺エイトCSVのインポート</h3>
+          <p class="hint">名刺エイトのCSV（UTF-8）を読み込みます。</p>
+          <div class="input-row">
+            <input type="file" id="eight-csv-input" accept=".csv" class="file-input">
+            <button type="button" id="eight-import-btn" class="btn btn-primary">読み込み</button>
+          </div>
+        </div>
+        <div class="data-section">
+          <h3 class="data-section-title">CSVエクスポート</h3>
+          <p class="hint">現在のデータをCSVでダウンロードします。</p>
+          <div class="input-row">
+            <button type="button" id="export-all-btn" class="btn btn-primary">全データ</button>
+          </div>
+        </div>
+        <div id="import-status" class="form-status"></div>
+      </section>
+
+      <!-- 名刺詳細 -->
+      <section id="detail-view" class="view">
+        <h2 class="page-title">名刺詳細</h2>
+        <div id="detail-view-body"></div>
+        <div class="detail-view-actions">
+          <button type="button" id="detail-save-btn" class="btn btn-primary">保存</button>
+          <button type="button" id="detail-cancel-btn" class="btn btn-secondary">キャンセル</button>
+          <button type="button" id="detail-delete-btn" class="btn btn-danger">削除</button>
+        </div>
+      </section>
+
+      <!-- チーム情報 -->
+      <section id="teaminfo-view" class="view">
+        <h2 class="page-title">チーム情報</h2>
+        <div id="teaminfo-body"></div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore-compat.js"></script>
+  <script src="firebase-config.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
